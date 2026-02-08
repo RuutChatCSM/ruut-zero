@@ -1,122 +1,76 @@
-# Zero Mail → Ruut Auth Migration - Implementation Status
-**Started:** Feb 8, 2026
-**Branch:** `zero-mail-auth-migration`
+# Zero Mail → Ruut Email: Full Merge Plan
+**Decision:** Full Merge (Option B)
+**Date:** Feb 8, 2026
+**Approach:** Merge Zero features INTO Ruut Email infrastructure
 
-## ✅ Phase 1: Analysis Complete
+## 🎯 Objective
 
-### Ruut Auth System Identified
+Merge Zero Mail's advanced email client features into existing Ruut Email:
+- **Frontend:** Zero UI → `react-mail-frontend` 
+- **Backend:** Zero processing → `ruut_email` API
+- **Auth:** Unified Ruut Auth
+- **Result:** Single, beautiful, unified product
 
-**Auth Pattern:**
-- Header: `api_access_token`
-- Validation: External API call to `RUUT_PROFILE_API`
-- Response: `{ account_id, email, name, permissions }`
-- Caching: Redis (1 hour TTL)
+## 📊 Current State
 
-**Files Analyzed:**
-- `/ruut_email/src/middleware/authentication.ts` - Token validation logic
-- `/ruut_email/src/config/config.ts` - Environment configuration
-- `/react-mail-frontend/src/services/auth.js` - Frontend auth
-- `/Zero/apps/server/src/lib/auth.ts` - Current Better Auth config
+### Ruut Email (Target)
+- Frontend: React 19 + Vite + Ant Design
+- Backend: Node.js/Express + Mailcow
+- Auth: Ruut Profile API (via `api_access_token`)
 
-## 🏗️ Phase 2: Implementation In Progress
+### Zero Mail (Source)
+- Frontend: React Router, advanced email UI, AI features
+- Backend: Cloudflare Workers, email sync, AI pipeline
+- Auth: Better Auth (being replaced)
 
-### Files Created
-1. ✅ `/apps/server/src/lib/ruut-auth.ts` - Ruut auth middleware
+## 🏗️ Implementation Plan
 
-### Implementation Plan
+### Phase 1: Auth (IN PROGRESS)
+- [x] Ruut auth middleware created
+- [ ] Update ruut_email routes
+- [ ] Frontend auth client
 
-#### Backend Changes (apps/server)
+### Phase 2: Frontend Merge
+- Port Zero's email components to react-mail-frontend
+- Adapt to Ant Design
+- Unified navigation
 
-1. **Environment Variables**
-   - Add `RUUT_PROFILE_API` to env.ts
-   - Add `RUUT_AUTH_ENABLED` flag for gradual migration
+### Phase 3: Backend Merge  
+- Port email sync engine to ruut_email
+- Add Gmail/Outlook OAuth
+- AI pipeline integration
 
-2. **Auth Middleware Replacement**
-   - Replace Better Auth middleware with Ruut auth
-   - Update all protected routes
-   - Maintain backward compatibility during transition
+### Phase 4: Database
+- Add Zero's email tables
+- Link to Ruut account_id
 
-3. **Route Updates**
-   - `/api/auth/*` - Replace with Ruut auth endpoints
-   - Keep OAuth connection handlers for Gmail integration
-   - Update user context extraction
+### Phase 5: Testing & Deploy
 
-4. **Database Schema**
-   - Add `ruut_account_id` field to users table
-   - Migration script for existing users
+## 📁 Post-Merge Structure
 
-#### Frontend Changes (apps/mail)
+```
+ruut_email/              # Enhanced backend
+├── src/
+│   ├── middleware/ruut-auth.ts ✅
+│   ├── controllers/     # + email controllers
+│   └── services/        # + sync engine
+└── ...
 
-1. **Auth Client Update**
-   - Replace Better Auth client with Ruut auth
-   - Update login/signup forms
-   - Handle token storage (localStorage)
+react-mail-frontend/     # Enhanced frontend  
+├── src/
+│   ├── components/Mail/ # + Zero components
+│   └── services/        # + auth client
+└── ...
 
-2. **API Integration**
-   - Update API client to send `api_access_token` header
-   - Handle auth errors and redirects
+Zero/                    # Reference only
+```
 
-3. **Protected Routes**
-   - Update route guards
-   - Handle unauthenticated states
+## 🚀 Status
 
-## 📋 Implementation Checklist
-
-### Backend
-- [x] Create Ruut auth middleware
-- [ ] Update env.ts with RUUT_PROFILE_API
-- [ ] Create auth route handlers
-- [ ] Update protected routes
-- [ ] Add user migration logic
-- [ ] Test auth flow
-
-### Frontend
-- [ ] Create Ruut auth client
-- [ ] Update login page
-- [ ] Update API client
-- [ ] Update protected routes
-- [ ] Test end-to-end
-
-### Database
-- [ ] Add ruut_account_id column
-- [ ] Create migration script
-- [ ] Test data migration
-
-### Testing
-- [ ] Unit tests for auth middleware
-- [ ] Integration tests for auth flow
-- [ ] End-to-end testing
-- [ ] Performance testing
-
-## 🔄 Current Status
-
-**Active Task:** Creating Ruut auth middleware and route handlers
-
-**Next Steps:**
-1. Update environment configuration
-2. Replace auth routes
-3. Update frontend auth client
-4. Test integration
-
-**Blockers:** None
-
-## 📁 Key Files
-
-**New Files:**
-- `apps/server/src/lib/ruut-auth.ts` - Auth middleware ✅
-
-**Modified Files:**
-- (In progress) `apps/server/src/routes/auth.ts`
-- (Pending) `apps/server/src/env.ts`
-- (Pending) `apps/mail/lib/auth-client.ts`
-
-## 📝 Notes
-
-- **Backward Compatibility:** Plan to maintain during transition
-- **OAuth:** Gmail/Microsoft OAuth will be preserved for email connections
-- **Session:** Moving from Better Auth sessions to Ruut token validation
-- **Cache:** Redis caching implemented for performance
+**Phase 1:** Auth implementation in progress
+**Timeline:** 1.5-2 weeks total
+**Next:** Continue auth, start frontend port
 
 ---
 
-*Implementation in progress. Will open PR when complete.*
+See: `memory/zero-mail-merge-plan.md` for full details
